@@ -15,19 +15,19 @@ public class displayInventory : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+
         displayItems();
     }
     void displayItems(){
-        foreach (Transform item in inventoryPanel)
+        int counter=0;
+        foreach (Transform olditem in inventoryPanel)
         {
-            Destroy(item.gameObject);
+            Destroy(olditem.gameObject);
         }
         foreach(Transform child in inventory){
-            if(child.name=="Empty"){
-                continue;
-            }
+
             GameObject icon = Instantiate(item,inventoryPanel);
-            ItemDetails dits = item.GetComponent<ItemDetails>();
+            ItemDetails dits = icon.GetComponent<ItemDetails>();
             dits.setLabel(child.name);
 
         }

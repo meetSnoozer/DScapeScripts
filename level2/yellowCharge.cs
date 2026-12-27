@@ -2,7 +2,8 @@ using UnityEngine;
 
 public class yellowCharge : MonoBehaviour
 {
-    int count = 0;
+    public bool turnedOn=false;
+    public int count = 0;
     Vector3 slotPos;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -13,10 +14,19 @@ public class yellowCharge : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        Debug.Log(count);
+      if (count >= 2)
+        {
+            turnedOn=true;
+            transform.GetChild(0).gameObject.SetActive(true);
+        }
     }
     void OnTriggerEnter(Collider other)
     {
+        
+        /*
+        Destroy(other.gameObject);
+            count++;
+        */
         if (other.tag == "boolBlock")
         {
             Destroy(other.gameObject);

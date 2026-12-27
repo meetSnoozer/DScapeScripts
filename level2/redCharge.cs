@@ -2,8 +2,9 @@ using UnityEngine;
 
 public class redCharge : MonoBehaviour
 {
+    public bool turnedOn=false;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    int count = 0;
+    public int count = 0;
     Vector3 slotPos;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -14,7 +15,11 @@ public class redCharge : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        Debug.Log(count);
+        if (count >= 2)
+        {
+            turnedOn=true;
+            transform.GetChild(0).gameObject.SetActive(true);
+        }
     }
     void OnTriggerEnter(Collider other)
     {

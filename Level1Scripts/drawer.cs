@@ -19,14 +19,14 @@ public class drawer : MonoBehaviour
         if (opened)
         {
             Vector3 pos = transform.position;
-            pos.x -= .7f;
+            pos.x += 1.4f;
             transform.position=pos;
             opened=false;
         }
         else
         {
             Vector3 pos = transform.position;
-            pos.x += .7f;
+            pos.x -= 1.4f;
             transform.position=pos;
             opened=true;
         }

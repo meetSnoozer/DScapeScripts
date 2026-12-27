@@ -3,47 +3,60 @@ using System.Collections.Generic;
 
 public class inviWall : MonoBehaviour
 {
-    Transform obstraction;
     public Transform target;
-    List<Transform> obstractedList = new List<Transform>();
-    //Transform[] obstractedList ={};
-    int n =0;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
+    public LayerMask ignoreLayers; // Assign in Inspector (e.g., set to ignore 'uuii')
+    
+    private Transform obstraction;
+    private List<Transform> obstractedList = new List<Transform>();
 
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
     void LateUpdate()
     {
         seeThrough();
     }
+
     void seeThrough()
     {
+        if (target == null) return;
+
         RaycastHit hit;
-        if(Physics.Raycast(transform.position,target.position-transform.position,out hit, 10f))
+        Vector3 direction = target.position - transform.position;
+
+        // ~ignoreLayers flips the mask bitwise
+        if (Physics.Raycast(transform.position, direction, out hit, 10f, ~ignoreLayers))
         {
-            if (hit.collider.gameObject.tag != "Player")
+            if (!hit.collider.CompareTag("Player"))
             {
                 obstraction = hit.transform;
-                obstraction.gameObject.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
-                obstractedList.Add(obstraction);
+
+                // Only set and add if it's NOT already in our list (prevents duplicate spam!)
+                if (!obstractedList.Contains(obstraction))
+                {
+                    MeshRenderer renderer = obstraction.GetComponent<MeshRenderer>();
+                    if (renderer != null)
+                    {
+                        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+                        obstractedList.Add(obstraction);
+                    }
+                }
             }
             else
             {
-             foreach(Transform obj in obstractedList)
+                // Restore shadow mode for all hidden objects
+                for (int i = 0; i < obstractedList.Count; i++)
                 {
-                     obj.gameObject.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                    if (obstractedList[i] != null)
+                    {
+                        MeshRenderer renderer = obstractedList[i].GetComponent<MeshRenderer>();
+                        if (renderer != null)
+                        {
+                            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                        }
+                    }
+                }
+
+                // Clear the list without creating a new object (No Memory Leak!)
+                obstractedList.Clear();
             }
-
-                obstractedList = new List<Transform>();
-                }  
-
         }
     }
 }

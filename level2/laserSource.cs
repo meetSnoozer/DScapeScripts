@@ -1,12 +1,16 @@
 using UnityEngine;
 using System.Collections.Generic;
-
+using System.Collections;
+using System.Text.RegularExpressions;
 public class laserSource : MonoBehaviour
 {
+
     Vector3 pos,dir;
     GameObject laserObj;
     LineRenderer laser;
     List<Vector3> laserIndices = new List<Vector3>();
+    public mParent parent;
+    public string currentCombo = "";
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -62,11 +66,33 @@ public class laserSource : MonoBehaviour
     }
     void checkObjectHit(RaycastHit obj, Vector3 direction, LineRenderer laser)
     {
-        if (obj.transform.name == "mirror")
+        if (obj.transform.name.Contains("mirror"))
         {
+            mirror mir = obj.transform.GetComponent<mirror>();
+            mir.bounced=true;
             Vector3 pos = obj.point;
             Vector3 dir = Vector3.Reflect(direction, obj.normal);
-            castLaser(pos,dir,laser);
+            
+            currentCombo +=obj.transform.name;
+            int count = Regex.Matches(currentCombo, Regex.Escape(obj.transform.name), RegexOptions.IgnoreCase).Count;
+            if (count>1)
+            {
+                laserIndices.Add(obj.point);
+            updateLaser();
+            }
+            else
+            {
+                castLaser(pos,dir,laser);
+            }
+            
+        }
+        else if (obj.transform.name == "Receiver")
+        {
+            laserReceiver receiver = obj.transform.GetComponent<laserReceiver>();
+            receiver.received = true;
+            laserIndices.Add(obj.point);
+            updateLaser();
+            
         }
         else
         {
